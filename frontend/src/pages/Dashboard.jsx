@@ -13,7 +13,8 @@ export default function Dashboard() {
       return;
     }
 
-fetch(`${process.env.REACT_APP_BACKEND_URL}/api/dashboard`, {
+    const backendUrl = import.meta.env?.VITE_BACKEND_URL || "http://localhost:3000";
+    fetch(`${backendUrl}/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())

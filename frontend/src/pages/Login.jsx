@@ -13,28 +13,36 @@ export default function Login() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5000/login", {
+      const backendUrl = import.meta.env?.VITE_BACKEND_URL || "http://localhost:3000";
+      console.log("Attempting login to:", `${backendUrl}/auth/login`);
+      const res = await fetch(`${backendUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
+      console.log("Response status:", res.status);
       const data = await res.json();
+      console.log("Response data:", data);
 
       if (res.ok) {
         saveToken(data.token);
         navigate("/dashboard");
       } else {
-        setError(data.message || "Login failed");
+        setError(data.error || data.message || "Login failed");
       }
-    } catch {
+    } catch (err) {
+      console.error("Login error:", err);
       setError("Something went wrong");
     }
   };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <form onSubmit={handleLogin} className="bg-white p-6 rounded shadow-md w-80">
+      <form
+        onSubmit={handleLogin}
+        className="bg-white p-6 rounded shadow-md w-80"
+      >
         <h2 className="text-2xl font-bold mb-4">Login</h2>
         {error && <p className="text-red-500 mb-2">{error}</p>}
         <input
@@ -51,7 +59,10 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" className="bg-blue-500 text-white px-4 py-2 w-full rounded">
+        <button
+          type="submit"
+          className="bg-blue-500 text-white px-4 py-2 w-full rounded"
+        >
           Login
         </button>
       </form>
