@@ -13,7 +13,7 @@ export default function Dashboard() {
       return;
     }
 
-    fetch("http://localhost:5000/me", {
+fetch(`${process.env.REACT_APP_BACKEND_URL}/api/dashboard`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
