@@ -101,40 +101,36 @@ export default function Dashboard() {
   };
 
   const corruptToken = () => {
-    // Add some random characters to corrupt the token
-    const corrupted = token + "corrupted123";
+    if (!token) return;
+    // Add random characters to the end to corrupt the signature
+    const corrupted = token + "INVALID_SIGNATURE";
     setEditableToken(corrupted);
+    setShowTokenEditor(true);
   };
 
   const expireToken = () => {
-    // Modify the payload to set expiration to past
+    if (!token) return;
     try {
       const parts = token.split(".");
       if (parts.length === 3) {
+        // Decode the payload
         const payload = JSON.parse(atob(parts[1]));
-        payload.exp = Math.floor(Date.now() / 1000) - 3600; // 1 hour ago
+
+        // Set expiration to 1 hour ago
+        payload.exp = Math.floor(Date.now() / 1000) - 3600;
+
+        // Encode the modified payload
         const modifiedPayload = btoa(JSON.stringify(payload));
+
+        // Create the expired token
         const expiredToken = `${parts[0]}.${modifiedPayload}.${parts[2]}`;
         setEditableToken(expiredToken);
+        setShowTokenEditor(true);
       }
     } catch (error) {
       console.error("Error creating expired token:", error);
-    }
-  };
-
-  const modifyPayload = () => {
-    // Change the username in the payload
-    try {
-      const parts = token.split(".");
-      if (parts.length === 3) {
-        const payload = JSON.parse(atob(parts[1]));
-        payload.username = "hacker";
-        const modifiedPayload = btoa(JSON.stringify(payload));
-        const modifiedToken = `${parts[0]}.${modifiedPayload}.${parts[2]}`;
-        setEditableToken(modifiedToken);
-      }
-    } catch (error) {
-      console.error("Error modifying payload:", error);
+      // Fallback: just corrupt the token
+      corruptToken();
     }
   };
 
@@ -273,12 +269,6 @@ export default function Dashboard() {
             >
               ⏰ Expire Token
             </button>
-            <button
-              onClick={modifyPayload}
-              className="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition-colors"
-            >
-              🎭 Change User
-            </button>
           </div>
 
           {showTokenEditor && (
@@ -355,7 +345,7 @@ export default function Dashboard() {
           <h2 className="text-xl font-semibold mb-4">
             �️ JtWT Security Demonstration
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-blue-50 rounded-lg">
               <div className="text-2xl mb-2">✏️</div>
               <h3 className="font-semibold text-blue-800">Edit Token</h3>
@@ -377,13 +367,6 @@ export default function Dashboard() {
                 Set expiration time to the past
               </p>
             </div>
-            <div className="p-4 bg-purple-50 rounded-lg">
-              <div className="text-2xl mb-2">🎭</div>
-              <h3 className="font-semibold text-purple-800">Change User</h3>
-              <p className="text-sm text-purple-600 mt-1">
-                Modify payload to impersonate others
-              </p>
-            </div>
           </div>
 
           <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -396,9 +379,7 @@ export default function Dashboard() {
                 invalidates the token
               </li>
               <li>• Expired tokens are automatically rejected by the server</li>
-              <li>
-                • Payload modifications without proper signing fail validation
-              </li>
+              <li>• Corrupted tokens fail signature validation immediately</li>
               <li>
                 • Server returns 401/403 errors for invalid tokens, redirecting
                 to login
