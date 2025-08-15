@@ -13,7 +13,7 @@ export default function Dashboard() {
       return;
     }
 
-    fetch("http://localhost:5000/protected", {
+    fetch("http://localhost:5000/me", {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
